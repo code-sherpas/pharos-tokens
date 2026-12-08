@@ -28,3 +28,8 @@ Snapshot taken from artifact version `1795130537-9660` on 2026-11-19.
    `src/typography.tokens.json` (`type.*`): `--write` does not rewrite composites.
 4. `pnpm build && pnpm test` — the test `artifact-sync` fails while `src/`
    and this snapshot disagree. Add a changeset.
+5. If the snapshot now carries a token listed in `PENDING_IN_ARTIFACT`
+   (`scripts/sync-from-artifact.ts`), remove its entry: the test reports it as
+   stale. That list holds the tokens published from `src/` before the artifact
+   had them, each by an explicit decision with its task; it is empty when
+   nothing is pending.

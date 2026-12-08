@@ -21,14 +21,14 @@
       "$description": "Modals and sheets."
     },
     "scroll-edge-top": {
-      "$value": "0 4px 8px -4px rgb(0 0 0 / 0.1)",
+      "$value": "0 6px 8px -4px rgb(0 0 0 / 0.16)",
       "$type": "shadow",
-      "$description": "Top edge of a scrollable area while content remains above it: cast downward over the content by an element above the edge (a pinned header, or a strip outside the area) at least 9px tall, since the -4px spread erases it on a thinner one. Complements the native scrollbar."
+      "$description": "Top edge of a scrollable area while content remains above it: cast downward over the content by an element above the edge (a pinned header, or a strip outside the area) more than 10px tall; on a thinner one the -4px spread leaves too little shadow to see. Complements the native scrollbar; not elevation."
     },
     "scroll-edge-bottom": {
-      "$value": "0 -4px 8px -4px rgb(0 0 0 / 0.1)",
+      "$value": "0 -6px 8px -4px rgb(0 0 0 / 0.16)",
       "$type": "shadow",
-      "$description": "Bottom edge of a scrollable area while content remains below it: cast upward over the content by an element below the edge (a pinned footer, or a strip outside the area) at least 9px tall, since the -4px spread erases it on a thinner one. Complements the native scrollbar."
+      "$description": "Bottom edge of a scrollable area while content remains below it: cast upward over the content by an element below the edge (a pinned footer, or a strip outside the area) more than 10px tall; on a thinner one the -4px spread leaves too little shadow to see. Complements the native scrollbar; not elevation."
     }
   },
   "zIndex": {

@@ -97,7 +97,7 @@ See [the rules for consumers](https://app.notion.com/p/4071751eee1081b2b000e212c
 
 `color.semantic.warning.border` is the warning amber for borders and bars, such as the side bar of a warning Alert: it clears WCAG 3:1 non-text contrast on `surface.card` and `surface.canvas`, where the amber `warning.fg` is a fill and does not. It is not for text.
 
-`shadow.scroll-edge-top` and `shadow.scroll-edge-bottom` mark the edge of a scrollable area by which content remains: top while there is more above, bottom while there is more below. Each is cast inward over the content by an element on the far side of the edge — a pinned header or footer, or a strip just outside the area — that is at least 9px tall: the -4px spread erases the shadow on anything thinner. They complement the native scrollbar rather than replacing it, and they are not elevation.
+`shadow.scroll-edge-top` and `shadow.scroll-edge-bottom` mark the edge of a scrollable area by which content remains: top while there is more above, bottom while there is more below. Their values are `0 6px 8px -4px rgb(0 0 0 / 0.16)` (top, cast downward) and `0 -6px 8px -4px rgb(0 0 0 / 0.16)` (bottom, cast upward). Each is cast inward over the content by an element on the far side of the edge — a pinned header or footer, or a strip just outside the area — that is more than 10px tall: on anything thinner the -4px spread leaves too little shadow to see. They complement the native scrollbar rather than replacing it, and they are not elevation.
 
 ## Contributing
 

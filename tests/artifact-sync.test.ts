@@ -5,9 +5,7 @@ import {
   compare,
   publishedNamesOf,
   hasDrift,
-  pendingNames,
   readSrcTokens,
-  settlePending,
   srcTokenMap,
   type TokenMap,
 } from '../scripts/sync-from-artifact';
@@ -27,13 +25,12 @@ describe('src/ against the artifact snapshot', () => {
       readFileSync('artifact/tokens.json', 'utf8'),
       readFileSync('artifact/bundle.css', 'utf8'),
     );
-    const { drift, stale } = settlePending(compare(srcTokenMap(tokens), artifact), pendingNames());
+    const drift = compare(srcTokenMap(tokens), artifact);
     expect(drift, 'Run `node scripts/sync-from-artifact.ts` to see what drifted').toEqual({
       changed: [],
       onlyInArtifact: [],
       onlyInSrc: [],
     });
-    expect(stale, 'Remove these entries from PENDING_IN_ARTIFACT').toEqual([]);
   });
 
   it('names every src/ token the way the published CSS does', () => {
@@ -176,47 +173,6 @@ describe('comparing src/ with the artifact', () => {
         artifact: '6px — default control rounding.',
       },
     ]);
-  });
-});
-
-describe('tokens pending in the artifact', () => {
-  const src = tokenMap({
-    'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-    'pharos-shadow-scroll-edge-top': '0 4px 8px -4px rgb(0 0 0 / 0.1)',
-  });
-
-  it('are not drift while the artifact lacks them', () => {
-    const artifact = tokenMap({ 'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)' });
-    const settled = settlePending(compare(src, artifact), ['pharos-shadow-scroll-edge-top']);
-    expect(hasDrift(settled.drift)).toBe(false);
-    expect(settled.pending).toEqual(['pharos-shadow-scroll-edge-top']);
-    expect(settled.stale).toEqual([]);
-  });
-
-  it('are stale once the artifact has them, so their entry has to go', () => {
-    const artifact = tokenMap({
-      'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-      'pharos-shadow-scroll-edge-top': '0 4px 8px -4px rgb(0 0 0 / 0.1)',
-    });
-    const settled = settlePending(compare(src, artifact), ['pharos-shadow-scroll-edge-top']);
-    expect(settled.stale).toEqual(['pharos-shadow-scroll-edge-top']);
-    expect(settled.pending).toEqual([]);
-  });
-
-  it('are stale once src/ no longer has them, so their entry has to go', () => {
-    const artifact = tokenMap({ 'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)' });
-    const settled = settlePending(compare(src, artifact), [
-      'pharos-shadow-scroll-edge-top',
-      'pharos-shadow-scroll-edge-gone',
-    ]);
-    expect(settled.stale).toEqual(['pharos-shadow-scroll-edge-gone']);
-    expect(settled.pending).toEqual(['pharos-shadow-scroll-edge-top']);
-  });
-
-  it('still report as drift a src/ token nobody listed', () => {
-    const artifact = tokenMap({ 'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)' });
-    const settled = settlePending(compare(src, artifact), []);
-    expect(settled.drift.onlyInSrc).toEqual(['pharos-shadow-scroll-edge-top']);
   });
 });
 

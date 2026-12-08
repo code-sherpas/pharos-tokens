@@ -11,7 +11,7 @@ because the artifact cannot be read from CI (it needs a claude.ai session):
 | `tokens.json` | `project/tokens.json`              | color, spacing, radius, shadow, z-index, width, breakpoint, text styles (`type.groups`) + usage |
 | `bundle.css`  | `project/components/bundle.css`    | font primitives, duration, easing (`:root` vars)  |
 
-Snapshot taken from artifact version `1795130537-9660` on 2026-11-19.
+Snapshot taken from artifact version `1796755596-7860` on 2026-12-08.
 
 ## Refreshing it
 
@@ -28,8 +28,3 @@ Snapshot taken from artifact version `1795130537-9660` on 2026-11-19.
    `src/typography.tokens.json` (`type.*`): `--write` does not rewrite composites.
 4. `pnpm build && pnpm test` — the test `artifact-sync` fails while `src/`
    and this snapshot disagree. Add a changeset.
-5. If the snapshot now carries a token listed in `PENDING_IN_ARTIFACT`
-   (`scripts/sync-from-artifact.ts`), remove its entry: the test reports it as
-   stale. That list holds the tokens published from `src/` before the artifact
-   had them, each by an explicit decision with its task; it is empty when
-   nothing is pending.

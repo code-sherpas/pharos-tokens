@@ -26,6 +26,10 @@
  * not, or the reverse, is reported for a person to place (it needs a DTCG path
  * and a $type) or to deprecate. Tokens marked $deprecated in src/ are kept on
  * purpose until the next major and are not compared.
+ *
+ * A token listed in PENDING_IN_ARTIFACT is in src/ before the artifact has it,
+ * by an explicit decision: it is reported as pending, not as drift, until the
+ * snapshot gains it. Then the entry must go (see PENDING_IN_ARTIFACT).
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -47,6 +51,35 @@ export type Drift = {
   onlyInArtifact: string[];
   onlyInSrc: string[];
 };
+
+export type PendingToken = {
+  /** The CSS custom property, without the leading `--`. */
+  name: string;
+  /** Why it is in src/ ahead of the artifact, and the task that tracks bringing it there. */
+  reason: string;
+};
+
+/**
+ * Tokens published from src/ that the artifact does not define yet. Each one is
+ * an exception to D23 (the artifact first), decided by a person and tracked by
+ * a task. The `artifact-sync` test expects exactly these names to be missing
+ * from the snapshot: when a refreshed snapshot carries one of them, the test
+ * fails until its entry is removed here. An empty list is the normal state.
+ */
+export const PENDING_IN_ARTIFACT: readonly PendingToken[] = [
+  {
+    name: 'pharos-shadow-scroll-edge-bottom',
+    reason:
+      'Scroll-edge shadow, published before the artifact could be edited (decided by David, 2026-12-08). ' +
+      'Task: https://app.notion.com/p/4301751eee10816e9200deac10bc8249 («Pendiente en el artifact y el canvas»).',
+  },
+  {
+    name: 'pharos-shadow-scroll-edge-top',
+    reason:
+      'Scroll-edge shadow, published before the artifact could be edited (decided by David, 2026-12-08). ' +
+      'Task: https://app.notion.com/p/4301751eee10816e9200deac10bc8249 («Pendiente en el artifact y el canvas»).',
+  },
+];
 
 type DtcgLeaf = { $value: unknown; $type?: string; $description?: string; $deprecated?: unknown };
 
@@ -308,8 +341,50 @@ function writeChanges(
   }
 }
 
-function report(drift: Drift): string {
+/** The names of PENDING_IN_ARTIFACT, sorted the way `compare` sorts `onlyInSrc`. */
+export function pendingNames(): string[] {
+  return PENDING_IN_ARTIFACT.map(function nameOf(token) {
+    return token.name;
+  }).sort();
+}
+
+/**
+ * Splits the drift into what is pending by decision (PENDING_IN_ARTIFACT
+ * entries still missing from the snapshot), what is stale (entries the
+ * snapshot now has, to remove from the list) and the rest of the drift.
+ */
+export function settlePending(
+  drift: Drift,
+  pending: readonly string[],
+): {
+  drift: Drift;
+  pending: string[];
+  stale: string[];
+} {
+  const isPending = new Set(pending);
+  return {
+    drift: {
+      ...drift,
+      onlyInSrc: drift.onlyInSrc.filter(function notPending(name) {
+        return !isPending.has(name);
+      }),
+    },
+    pending: drift.onlyInSrc.filter(function stillPending(name) {
+      return isPending.has(name);
+    }),
+    stale: pending.filter(function nowInArtifact(name) {
+      return !drift.onlyInSrc.includes(name);
+    }),
+  };
+}
+
+function report(drift: Drift, stale: string[]): string {
   const lines: string[] = [];
+  for (const name of stale) {
+    lines.push(
+      `stale       --${name}: listed in PENDING_IN_ARTIFACT but no longer in src/ ahead of the artifact (remove the entry)`,
+    );
+  }
   for (const { name, field, src, artifact } of drift.changed) {
     lines.push(`${field.padEnd(11)} --${name}: ${src}  →  ${artifact}`);
   }
@@ -331,18 +406,22 @@ function main(): void {
     readFileSync(join(root, 'artifact/tokens.json'), 'utf8'),
     readFileSync(join(root, 'artifact/bundle.css'), 'utf8'),
   );
-  const drift = compare(srcTokenMap(tokens), artifact);
+  const settled = settlePending(compare(srcTokenMap(tokens), artifact), pendingNames());
+  const { drift } = settled;
+  for (const name of settled.pending) {
+    console.log(`pending     --${name}: in src/ ahead of the artifact (see PENDING_IN_ARTIFACT)`);
+  }
 
   if (process.argv.includes('--write') && drift.changed.length > 0) {
     writeChanges(tokens, documents, artifact, drift.changed);
     console.log(`Wrote ${drift.changed.length} change(s) into src/. Run \`pnpm format\` next.`);
     drift.changed = [];
   }
-  if (!hasDrift(drift)) {
+  if (!hasDrift(drift) && settled.stale.length === 0) {
     console.log('src/ matches the artifact snapshot.');
     return;
   }
-  console.log(report(drift));
+  console.log(report(drift, settled.stale));
   process.exitCode = 1;
 }
 

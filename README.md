@@ -88,7 +88,7 @@ See [the rules for consumers](https://app.notion.com/p/4071751eee1081b2b000e212c
 | Spacing    | `spacing.{0..24}`                                                                      | Tailwind-compatible scale in `rem`.                       |
 | Radius     | `radius.{none,sm,md,lg,xl,2xl,3xl,full}`                                               | Corner rounding.                                          |
 | Typography | `font.{family,weight,size,lineHeight,letterSpacing}.*`                                 | Typography. Body default = `size.sm` (14px).              |
-| Shadow     | `shadow.{sm,md,lg,xl}`                                                                 | Elevation.                                                |
+| Shadow     | `shadow.{sm,md,lg,xl}`, `shadow.scroll-edge-{top,bottom}`                              | Elevation; scroll edges (see below).                      |
 | Z-index    | `z.{0,header,above-header,modal-overlay,modal,drawer-overlay,drawer,dropdown,tooltip}` | Semantic, not literal.                                    |
 | Duration   | `duration.{fast,normal,slow}`                                                          | Transitions.                                              |
 | Easing     | `easing.{in,out,in-out}`                                                               | Cubic-bezier curves.                                      |
@@ -96,6 +96,8 @@ See [the rules for consumers](https://app.notion.com/p/4071751eee1081b2b000e212c
 | Breakpoint | `breakpoint.{compact,panel}`                                                           | By role (D32), read in JS. `compact`: a phone, < 40rem.   |
 
 `color.semantic.warning.border` is the warning amber for borders and bars, such as the side bar of a warning Alert: it clears WCAG 3:1 non-text contrast on `surface.card` and `surface.canvas`, where the amber `warning.fg` is a fill and does not. It is not for text.
+
+`shadow.scroll-edge-top` and `shadow.scroll-edge-bottom` mark the edge of a scrollable area by which content remains: top while there is more above, bottom while there is more below. Each is cast inward over the content by an element on the far side of the edge — a pinned header or footer, or a strip just outside the area — that is at least 9px tall: the -4px spread erases the shadow on anything thinner. They complement the native scrollbar rather than replacing it, and they are not elevation.
 
 ## Contributing
 

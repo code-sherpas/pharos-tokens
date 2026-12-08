@@ -409,7 +409,10 @@ function main(): void {
   const settled = settlePending(compare(srcTokenMap(tokens), artifact), pendingNames());
   const { drift } = settled;
   for (const name of settled.pending) {
-    console.log(`pending     --${name}: in src/ ahead of the artifact (see PENDING_IN_ARTIFACT)`);
+    const reason = PENDING_IN_ARTIFACT.find(function named(token) {
+      return token.name === name;
+    })?.reason;
+    console.log(`pending     --${name}: in src/ ahead of the artifact. ${reason ?? ''}`.trimEnd());
   }
 
   if (process.argv.includes('--write') && drift.changed.length > 0) {

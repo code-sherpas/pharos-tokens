@@ -203,6 +203,16 @@ describe('tokens pending in the artifact', () => {
     expect(settled.pending).toEqual([]);
   });
 
+  it('are stale once src/ no longer has them, so their entry has to go', () => {
+    const artifact = tokenMap({ 'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)' });
+    const settled = settlePending(compare(src, artifact), [
+      'pharos-shadow-scroll-edge-top',
+      'pharos-shadow-scroll-edge-gone',
+    ]);
+    expect(settled.stale).toEqual(['pharos-shadow-scroll-edge-gone']);
+    expect(settled.pending).toEqual(['pharos-shadow-scroll-edge-top']);
+  });
+
   it('still report as drift a src/ token nobody listed', () => {
     const artifact = tokenMap({ 'pharos-shadow-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)' });
     const settled = settlePending(compare(src, artifact), []);

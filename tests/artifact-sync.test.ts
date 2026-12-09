@@ -99,6 +99,28 @@ describe('text styles', () => {
     expect(drift.onlyInArtifact).toEqual([]);
   });
 
+  it('take the group family when the style leaves its own blank, as the artifact page saves it', () => {
+    const savedByThePage = JSON.parse(artifactWithH1('2.25rem'));
+    Object.assign(savedByThePage.type.groups[0].styles[0], {
+      family: '',
+      fontWeight: '700',
+      fontStyle: 'normal',
+      opticalSize: null,
+    });
+    const artifact = artifactTokenMap(JSON.stringify(savedByThePage), '');
+    expect(artifact.get('pharos-type-h1-font-family')).toEqual({ value: '"Outfit", sans-serif' });
+    expect(compare(src, artifact).changed).toEqual([]);
+  });
+
+  it('read a property the artifact left blank or null as absent', () => {
+    const savedByThePage = JSON.parse(artifactWithH1('2.25rem'));
+    Object.assign(savedByThePage.type.groups[0].styles[0], { letterSpacing: '', lineHeight: null });
+    const drift = compare(src, artifactTokenMap(JSON.stringify(savedByThePage), ''));
+    expect(drift.changed).toEqual([]);
+    expect(drift.onlyInSrc).toContain('pharos-type-h1-letter-spacing');
+    expect(drift.onlyInSrc).toContain('pharos-type-h1-line-height');
+  });
+
   it('report a property the artifact changed', () => {
     const drift = compare(src, artifactTokenMap(artifactWithH1('2.5rem'), ''));
     expect(drift.changed).toEqual([

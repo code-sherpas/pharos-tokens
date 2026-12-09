@@ -155,20 +155,29 @@ function firstThemeValue(value: unknown, firstTheme: string): string {
   return String(value);
 }
 
+// The artifact's page writes every field of a text style when it saves, leaving
+// the unset ones as "" or null (`"family": ""` when the style uses its group's).
 type ArtifactTextStyle = {
   name: string;
-  family?: string;
-  fontSize?: string;
-  fontWeight?: string | number;
-  lineHeight?: string | number;
-  letterSpacing?: string;
-  usage?: string;
+  family?: string | null;
+  fontSize?: string | null;
+  fontWeight?: string | number | null;
+  lineHeight?: string | number | null;
+  letterSpacing?: string | null;
+  usage?: string | null;
 };
 
 type ArtifactType = {
   families?: Record<string, string>;
-  groups?: Array<{ family?: string; styles?: ArtifactTextStyle[] }>;
+  groups?: Array<{ family?: string | null; styles?: ArtifactTextStyle[] }>;
 };
+
+/** A field the artifact left unset — missing, null or blank — reads as absent. */
+function presentValueOf(field: string | number | null | undefined): string | undefined {
+  if (field === undefined || field === null) return undefined;
+  const text = String(field);
+  return text.trim() === '' ? undefined : text;
+}
 
 /** The artifact's text styles (`type.groups[].styles`), in the shape srcTokenMap gives them. */
 function textStylesOf(type: unknown): TokenMap {
@@ -177,19 +186,19 @@ function textStylesOf(type: unknown): TokenMap {
   for (const group of groups) {
     for (const style of group.styles ?? []) {
       const name = `pharos-${style.name}`;
-      const family = families[style.family ?? group.family ?? ''];
+      const familyKey = presentValueOf(style.family) ?? presentValueOf(group.family);
+      const family = familyKey === undefined ? undefined : families[familyKey];
       map.set(name, { value: '', description: style.usage?.trim() || undefined });
-      const values: Record<(typeof TEXT_STYLE_PROPERTIES)[number], unknown> = {
-        fontFamily: family,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        lineHeight: style.lineHeight,
-        letterSpacing: style.letterSpacing,
+      const values: Record<(typeof TEXT_STYLE_PROPERTIES)[number], string | undefined> = {
+        fontFamily: presentValueOf(family),
+        fontSize: presentValueOf(style.fontSize),
+        fontWeight: presentValueOf(style.fontWeight),
+        lineHeight: presentValueOf(style.lineHeight),
+        letterSpacing: presentValueOf(style.letterSpacing),
       };
       for (const property of TEXT_STYLE_PROPERTIES) {
-        if (values[property] !== undefined) {
-          map.set(cssNameOf([style.name, property]), { value: String(values[property]) });
-        }
+        const value = values[property];
+        if (value !== undefined) map.set(cssNameOf([style.name, property]), { value });
       }
     }
   }
